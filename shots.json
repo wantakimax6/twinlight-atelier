@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover" },
+  { "name": "2-level-map.jpg", "query": "?shot=map" },
+  { "name": "3-loupe.jpg", "query": "?shot=loupe" },
+  { "name": "4-results.jpg", "query": "?shot=results" }
+]

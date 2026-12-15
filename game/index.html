@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWINLIGHT ATELIER — Spot the Forgery</title>
+<meta name="description" content="A master forger repainted the atelier's scenes overnight. Inspect original vs forgery side by side and mark every difference before the clock runs out.">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABuklEQVR4nO2bwU0EMQxFs4grEiUAEqdtgTtNQCFUQCFLE9xpgdNKUAqcIs0lsZ04eVmN/3k28/3Gydqe3cPN7d1f2rGuaAO0AgBtgFYAoA3QCgC0AVoBgDZAKwDQBmgFANoArWvvBc+no3jN4+u3eM3D14d4zc/Ti8pTTQePdlgTdElbGJqgS2qF0QWgJ/Ctnu/fXNZJyQ6i+QxYMfiU7FnUBGDV4LMsEMwAVg8+SwvBdAZog6+d8ufTUR18bT9rA5TOBDUAKXjNV1tKsvHP33f3NWsQVFuACF5z3yzpKdfuKwKggtfeP6sVQlcprA1ekkdF17pOFUCNviX42tPPpqWDUyvrwdmUAaOePJFRu+8GiwC8Cp6eBmerUX7MGTA6TWdvg9gCtAFaAYA2QCsA0AZoYQORUn0wu/4oAlit0RnlJ7ZAy4dGpSlRflcBzGxRZ7beW3VtgdUappZ1RAASfa+RVWlSPHowqsoACsKMqXC8F7C+HL2UN0Mp6WoQbCBSGoN7aehAZHUIU4aiq0Kwlt7xCxHvf4zs8jdCl6zoBmkDtAIAbYBWAKAN0AoAtAFaAYA2QCsA0AZo/QO1MtXRgE/p9AAAAABJRU5ErkJggg==">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Broadcast header: title, level identity, live clock -->
+  <header id="topbar">
+    <div id="brand">
+      <div id="brand-mark" aria-hidden="true"><span class="lens lens-a"></span><span class="lens lens-b"></span></div>
+      <div>
+        <h1>TWINLIGHT <span>ATELIER</span></h1>
+        <p id="brand-sub">Night inspection · original vs forgery</p>
+      </div>
+    </div>
+    <div id="level-identity">
+      <div id="level-kicker">LEVEL 1 OF 15 · AMBER ATELIER</div>
+      <div id="level-name">The Gilded Workshop</div>
+      <div id="level-meta"><span id="difficulty-chip" class="chip chip-easy">APPRENTICE</span><span id="seed-chip" class="chip chip-ghost">SEED 1042</span></div>
+    </div>
+    <div id="clock-box">
+      <div id="clock-label">TIME LEFT</div>
+      <div id="clock">02:30</div>
+      <div id="clock-bar"><div id="clock-fill"></div></div>
+    </div>
+  </header>
+
+  <!-- Dense HUD strip: every system readable in one glance -->
+  <section id="hud" aria-label="Inspection status">
+    <div class="hud-cell hud-wide">
+      <span class="hud-label">FOUND</span>
+      <span id="found-count">0 / 5</span>
+      <span id="found-pips" aria-hidden="true"></span>
+      <span id="remaining-note">5 still hiding</span>
+    </div>
+    <div class="hud-cell"><span class="hud-label">SCORE</span><span id="score">0</span></div>
+    <div class="hud-cell"><span class="hud-label">COMBO</span><span id="combo">×1</span><span id="combo-meter"><span id="combo-fill"></span></span></div>
+    <div class="hud-cell"><span class="hud-label">MISTAKES</span><span id="mistakes" aria-label="mistakes"></span></div>
+    <div class="hud-cell"><span class="hud-label">HINTS</span><span id="hint-charges"></span></div>
+    <div class="hud-cell"><span class="hud-label">STARS</span><span id="stars-at-stake">★★★</span></div>
+    <div class="hud-cell hud-actions">
+      <button id="btn-hint" type="button" title="Hint (H)">◐ HINT</button>
+      <button id="btn-loupe" type="button" title="Twin-lens loupe (L)" aria-pressed="false">◎ LOUPE</button>
+      <button id="btn-pause" type="button" title="Pause (P)">❚❚</button>
+      <button id="btn-restart" type="button" title="Restart level (R)">↺</button>
+      <button id="btn-sound" type="button" title="Sound (M)" aria-pressed="true">♪</button>
+      <button id="btn-map" type="button" title="Level map">MAP</button>
+    </div>
+  </section>
+
+  <!-- The twin panels plus the inspector's checklist rail -->
+  <main id="stage">
+    <figure class="panel-frame" id="frame-original">
+      <figcaption><span class="panel-tag tag-original">ORIGINAL</span><span class="panel-caption" id="caption-original">The master's own hand</span></figcaption>
+      <div class="panel-wrap">
+        <canvas id="panel-original" width="1040" height="780" aria-label="Original painting panel. Click a difference to mark it."></canvas>
+        <canvas class="fx-layer" id="fx-original" width="1040" height="780" aria-hidden="true"></canvas>
+      </div>
+    </figure>
+    <div id="versus" aria-hidden="true"><span>VS</span></div>
+    <figure class="panel-frame" id="frame-forgery">
+      <figcaption><span class="panel-tag tag-forgery">FORGERY</span><span class="panel-caption" id="caption-forgery">Painted overnight, almost perfect</span></figcaption>
+      <div class="panel-wrap">
+        <canvas id="panel-forgery" width="1040" height="780" aria-label="Forgery panel. Click a difference to mark it."></canvas>
+        <canvas class="fx-layer" id="fx-forgery" width="1040" height="780" aria-hidden="true"></canvas>
+      </div>
+    </figure>
+    <aside id="rail">
+      <h2>INSPECTOR'S CHECKLIST</h2>
+      <ol id="checklist"></ol>
+      <div id="rail-note">Click either panel where they disagree. Wrong clicks cost 10s.</div>
+      <div id="rail-stats">
+        <div><span>ACCURACY</span><strong id="stat-accuracy">—</strong></div>
+        <div><span>BEST COMBO</span><strong id="stat-best-combo">×1</strong></div>
+        <div><span>TIME BONUS</span><strong id="stat-time-bonus">+0</strong></div>
+      </div>
+      <button id="btn-howto" type="button">HOW TO INSPECT</button>
+    </aside>
+    <canvas id="loupe" width="340" height="340" aria-hidden="true"></canvas>
+  </main>
+
+  <!-- Live inspector commentary ticker -->
+  <footer id="ticker">
+    <span id="ticker-badge">INSPECTOR</span>
+    <p id="ticker-text">The forger worked all night. Find every change before the gallery opens.</p>
+    <span id="ticker-keys">H hint · L loupe · P pause · R restart · arrows + Enter mark</span>
+  </footer>
+
+  <!-- Overlays: map / how-to / pause / results / fail -->
+  <div id="overlay" hidden>
+    <div id="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+      <div id="overlay-body"></div>
+    </div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/twinlight-game.js"></script>
+</body>
+</html>
